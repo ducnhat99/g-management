@@ -116,6 +116,9 @@ pnpm db:studio
   root layout), and if `/portfolio/summary` takes over 1.5 s the dashboard shows the "Hứng vàng"
   mini-game (`src/components/catch-gold/`: pure `engine.ts` + canvas `draw.ts`). The game makes no
   API calls; the player leaves via the "Dữ liệu đã sẵn sàng" bar, never automatically.
+- A sleeping API answers without CORS headers, so `fetch` rejects; `api-client.ts` turns that into
+  `ApiUnreachableError`, and `src/lib/query-retry.ts` retries it for about 95 s, spaced out because
+  Render rate-limits wake-up requests. Other errors keep the short retry.
 - E2E tests use `test/support/test-app.ts`: the real `AppModule` with a locally generated ES256 key
   (`tokenFor(userId)`, email claim `emailOf(userId)`), in-memory `PurchaseStore` and
   `HouseholdStore`, and a `FakeAuthAdmin` that records invites instead of emailing. Call `t.reset()`

@@ -10,9 +10,22 @@ const CatchGoldGame = lazy(() =>
 
 /**
  * Shown instead of a spinner while the API wakes up (Render free plan). When the data is ready a
- * bar offers to continue; the player is never pulled out of a round.
+ * bar offers to continue, and if loading gives up a bar offers to retry; the player is never pulled
+ * out of a round.
  */
-export function WaitingRoom({ ready, onContinue }: { ready: boolean; onContinue: () => void }) {
+export function WaitingRoom({
+  status,
+  wakingUp,
+  onContinue,
+  onRetry,
+}: {
+  status: 'loading' | 'ready' | 'failed';
+  /** The API did not answer yet, so say why the wait is long. */
+  wakingUp: boolean;
+  onContinue: () => void;
+  onRetry: () => void;
+}) {
+  const ready = status === 'ready';
   return (
     <section className="mx-auto max-w-md space-y-4">
       {ready ? (
@@ -30,6 +43,20 @@ export function WaitingRoom({ ready, onContinue }: { ready: boolean; onContinue:
             Xem danh mục
           </button>
         </div>
+      ) : status === 'failed' ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
+          <span>Chưa tải được dữ liệu. Vui lòng thử lại sau vài phút.</span>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="shrink-0 rounded-md border border-red-300 px-3 py-1 hover:bg-red-100"
+          >
+            Thử lại
+          </button>
+        </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-sm">
           <div className="flex items-center gap-3 p-4">
@@ -37,7 +64,10 @@ export function WaitingRoom({ ready, onContinue }: { ready: boolean; onContinue:
             <div className="min-w-0">
               <p className="font-semibold text-stone-900">Đang chuẩn bị dữ liệu…</p>
               <p role="status" className="text-sm text-stone-600">
-                Đang lấy giá vàng mới nhất… Chơi một ván Hứng vàng trong lúc chờ nhé!
+                {wakingUp
+                  ? 'Máy chủ đang khởi động, có thể mất khoảng 1 phút.'
+                  : 'Đang lấy giá vàng mới nhất…'}{' '}
+                Chơi một ván Hứng vàng trong lúc chờ nhé!
               </p>
             </div>
           </div>

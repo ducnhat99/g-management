@@ -11,6 +11,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * `fetch` got no readable response: offline, or the API host is asleep. Render and Cloudflare answer
+ * for a sleeping API without CORS headers, so the browser hides even the status ("Failed to fetch").
+ */
+export class ApiUnreachableError extends Error {
+  override readonly name = 'ApiUnreachableError';
+
+  constructor(cause: unknown) {
+    super('Không kết nối được máy chủ. Hãy kiểm tra mạng hoặc thử lại sau vài phút.', { cause });
+  }
+}
+
 export interface ApiAuth {
   /** The current access token, or null when signed out. */
   getAccessToken(): Promise<string | null>;
@@ -58,6 +70,8 @@ export function createApiClient({ baseUrl, auth, fetch: fetchImpl = fetch }: Api
           ...(token && { Authorization: `Bearer ${token}` }),
           ...init.headers,
         },
+      }).catch((cause: unknown) => {
+        throw new ApiUnreachableError(cause);
       });
 
     let response = await send(await auth.getAccessToken());

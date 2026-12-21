@@ -10,6 +10,7 @@ import {
 } from '@gold/shared';
 import { useState, type ReactNode } from 'react';
 import { AlertIcon, MailIcon, TrashIcon, UsersIcon } from '@/components/icons';
+import { LoadingMessage } from '@/components/loading-message';
 import { Modal } from '@/components/modal';
 import { formatDateTimeVN } from '@/lib/format';
 import {
@@ -239,7 +240,7 @@ export function MembersPage() {
   const [removing, setRemoving] = useState<HouseholdMemberDto | null>(null);
 
   if (household.isPending) {
-    return <p className="text-stone-600">Đang tải…</p>;
+    return <LoadingMessage query={household} />;
   }
   if (household.isError) {
     return (
