@@ -10,6 +10,7 @@ import {
 import Link from 'next/link';
 import { useState } from 'react';
 import { ClockIcon, TrendIcon } from '@/components/icons';
+import { LoadingMessage } from '@/components/loading-message';
 import { formatDateTimeVN, formatPeriod, formatSignedVND } from '@/lib/format';
 import { usePriceStats } from '@/lib/queries';
 import { ChangeBarChart } from './change-bar-chart';
@@ -226,7 +227,7 @@ function StatsView({ stats }: { stats: PriceStatsDto }) {
 export function PriceStatistics() {
   const stats = usePriceStats();
   if (stats.isPending) {
-    return <p className="text-stone-600">Đang tải…</p>;
+    return <LoadingMessage query={stats} />;
   }
   if (stats.isError) {
     return (
