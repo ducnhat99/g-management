@@ -358,5 +358,32 @@ describe('Dashboard', () => {
       },
       SLOW_LOAD_MS + 5000,
     );
+
+    it(
+      'explains a sleeping API while retrying, then offers a retry instead of "ready"',
+      async () => {
+        const { ApiUnreachableError } = await import('@/lib/api-client');
+        api.get.mockRejectedValue(new ApiUnreachableError(new TypeError('Failed to fetch')));
+        const client = new QueryClient({
+          defaultOptions: { queries: { retry: 1, retryDelay: SLOW_LOAD_MS + 700 } },
+        });
+        render(
+          <QueryClientProvider client={client}>
+            <Dashboard />
+          </QueryClientProvider>,
+        );
+        await screen.findByText('Hứng vàng (mock)', {}, { timeout: SLOW_LOAD_MS + 500 });
+        expect(screen.getByRole('status')).toHaveTextContent('Máy chủ đang khởi động');
+
+        const alert = await screen.findByRole('alert', {}, { timeout: 3000 });
+        expect(screen.queryByText('✓ Dữ liệu đã sẵn sàng')).not.toBeInTheDocument();
+        expect(screen.getByText('Hứng vàng (mock)')).toBeInTheDocument();
+
+        api.get.mockResolvedValue(summary());
+        await userEvent.click(within(alert).getByRole('button', { name: 'Thử lại' }));
+        expect(await screen.findByText('✓ Dữ liệu đã sẵn sàng')).toBeInTheDocument();
+      },
+      SLOW_LOAD_MS + 7000,
+    );
   });
 });

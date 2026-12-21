@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { canEditPurchases, type PortfolioSummaryDto } from '@gold/shared';
 import { EyeIcon, PlusIcon } from '@/components/icons';
+import { LoadingMessage } from '@/components/loading-message';
 import { useSummary } from '@/lib/queries';
+import { isWakingUp } from '@/lib/query-retry';
 import { useDelayedFlag } from '@/lib/use-delayed-flag';
 import { DeletePurchaseDialog } from './delete-purchase-dialog';
 import { PriceCard } from './price-card';
@@ -29,10 +31,17 @@ export function Dashboard() {
   const [leftWaitingRoom, setLeftWaitingRoom] = useState(false);
 
   if (slow && !leftWaitingRoom) {
-    return <WaitingRoom ready={!summary.isPending} onContinue={() => setLeftWaitingRoom(true)} />;
+    return (
+      <WaitingRoom
+        status={summary.isPending ? 'loading' : summary.data ? 'ready' : 'failed'}
+        wakingUp={isWakingUp(summary)}
+        onContinue={() => setLeftWaitingRoom(true)}
+        onRetry={() => summary.refetch()}
+      />
+    );
   }
   if (summary.isPending) {
-    return <p className="text-stone-600">Đang tải…</p>;
+    return <LoadingMessage query={summary} />;
   }
   if (summary.isError) {
     return (
