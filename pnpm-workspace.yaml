@@ -11,3 +11,14 @@ onlyBuiltDependencies:
   - prisma
   - sharp
   - unrs-resolver
+
+# Security fixes for packages whose parent still asks for a vulnerable version. Drop an entry once
+# its parent allows the fixed version (`pnpm audit` stays clean without it).
+overrides:
+  '@prisma/config>deepmerge-ts': ^8.0.3
+  '@prisma/config>effect': ^3.22.6
+  cheerio-select>css-what: ^8.1.0
+  css-select>css-what: ^8.1.0
+  minimatch: ^11.0.20
+  tsup>esbuild: ^0.28.1
+  zod: ^4.6.7
