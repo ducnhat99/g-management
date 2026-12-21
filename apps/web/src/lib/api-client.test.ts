@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { ApiError, createApiClient, type ApiAuth } from './api-client';
+import { ApiError, ApiUnreachableError, createApiClient, type ApiAuth } from './api-client';
 
 const json = (status: number, body?: unknown) =>
   new Response(body === undefined ? null : JSON.stringify(body), {
@@ -82,6 +82,17 @@ describe('createApiClient', () => {
       message: 'too soon',
       body: { nextRefreshAt: '2026-10-09T08:00:00Z' },
     });
+    expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('throws ApiUnreachableError when fetch gets no readable response', async () => {
+    const cause = new TypeError('Failed to fetch');
+    fetchMock.mockRejectedValue(cause);
+    const error = await client()
+      .get('/portfolio/summary')
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiUnreachableError);
+    expect(error).toMatchObject({ cause });
     expect(auth.refreshAccessToken).not.toHaveBeenCalled();
   });
 
